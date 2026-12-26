@@ -6,8 +6,8 @@ From the repository root, run:
 
 ```sh
 scratch=$(mktemp -d)
-sh skills/security-audit/examples/sparse-checkout/create-fixture.sh "$scratch/target"
-node skills/security-audit/validate-coverage-ledger.cjs skills/security-audit/examples/sparse-checkout/coverage-ledger.json
+sh skills/smart-security-audit/examples/sparse-checkout/create-fixture.sh "$scratch/target"
+node skills/smart-security-audit/validate-coverage-ledger.cjs skills/smart-security-audit/examples/sparse-checkout/coverage-ledger.json
 ```
 
 The fixture creates a local Git repository at the requested new path and leaves it there for inspection. It uses Git with cone-mode sparse checkout and requires no network. Expected output:

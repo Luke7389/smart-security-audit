@@ -6,6 +6,8 @@ Path signals: auth, login, session, oauth, saml, sso, cookie, csrf, token, secur
 
 Reach for this file when the target speaks HTTP at a parsing, caching, browser-authentication, or identity boundary: web applications, APIs, reverse proxies, CDNs, gateways, custom HTTP servers, and services implementing sessions, JWT, OAuth/OIDC, SAML, password recovery, MFA, passkeys, API keys, or mTLS. Use this with `ATTACK-CLASSES.md`: access-control review asks whether a principal may perform an operation; this file asks whether the HTTP or identity layer can confuse which principal, request, assurance level, or token the operation belongs to.
 
+For an RFC-by-RFC comparison of OAuth, JWT, cookies, CORS, and TLS verification, and for differential test tables between two parsers, also select `BEYOND-SAST.md#Protocol spec-compliance gaps` and `BEYOND-SAST.md#Parser differentials` where their applicability checks pass.
+
 Pick classes from Phase 1. Split a large target into request framing and cache policy, browser authentication, federated identity, strong authentication and recovery, service credentials, and session lifecycle. A single server behind an unobserved managed proxy has little source-confirmable smuggling surface; a proxy or custom parser has much more.
 
 ## Core discipline (include in every agent prompt for this domain)

@@ -65,6 +65,10 @@ accepts them. Compare canonicalization and units at every parser or policy hando
 For multi-step issues, treat each output as a prerequisite and do not assume a later
 boundary. If any prerequisite is not established, record a blocker.
 
+FOLLOW EVERY ERROR PATH OF A SECURITY DECISION. For each check you review, establish
+what it decides when it throws, times out, receives malformed or empty input, misses a
+cache, or loses a dependency. A path that proceeds as allowed is a fail-open candidate.
+
 When a proposed high or critical candidate reveals a reusable root cause, search paths
 owned by the assigned coverage IDs for lexical, structural, and logical variants.
 Consolidate the same root cause, but establish each variant's conditions and impact

@@ -286,7 +286,7 @@ test("the command writes the three files and the SARIF report, and its exit stat
   for (const name of ["findings.json", "baseline.json", "report.md", "audit.sarif"]) assert.ok(fs.existsSync(path.join(out, name)), name);
   const sarif = JSON.parse(fs.readFileSync(path.join(out, "audit.sarif"), "utf8"));
   assert.equal(sarif.runs[0].results.length, 1);
-  assert.equal(sarif.runs[0].tool.driver.name, "security-audit-unit-review");
+  assert.equal(sarif.runs[0].tool.driver.name, "smart-security-audit-unit-review");
   got = spawnSync(process.execPath, [scriptPath, "--plan", file, "--results", resultsOf({ u001: { findings: [] } }), "--out", out], { encoding: "utf8" });
   assert.equal(got.status, EXIT_UNITS_MISSING);
   assert.match(got.stderr, /2 units NOT reviewed/);

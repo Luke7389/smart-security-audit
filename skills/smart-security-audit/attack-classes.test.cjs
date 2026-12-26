@@ -318,3 +318,39 @@ test("the new More bullets reach their code and not look-alike code", () => {
   assert.ok(!has([{ path: "src/main/java/a/UserRepo.java", text: "class UserRepo { JdbcTemplate jdbcTemplate; User find(String id) { return jdbcTemplate.queryForObject(Q, UUID.fromString(id)); } }\n" }], "Template source from input"), "a JdbcTemplate repository");
   assert.ok(has([{ path: "web/app.py", text: "from flask import render_template_string\nfrom jinja2 import Template\ndef page(name):\n    return render_template_string('<h1>' + name + '</h1>')\n" }], "Template source from input"), "Flask render_template_string");
 });
+
+test("BEYOND-SAST.md is a supplement: each of its sections can reach a packet, and none takes the place of a section of another file", () => {
+  const FILE = "BEYOND-SAST.md";
+  // Code that no other companion file fits: the packet gets the section whole, within the byte cap.
+  const only = [
+    ["Parser-differential attack classes", "from urllib.parse import urlsplit\nhost = urlsplit(url).hostname.casefold()\nbody = json.loads(raw)\n"],
+    ["Specification-compliance attack classes", "robots = RobotFileParser()\nrobots.read()\nok = robots.can_fetch(agent, page)\n"],
+    ["Business-invariant attack classes", "order.transition('refund', quota, seat)\nif refund > balance: raise Err(state_machine)\n"],
+    ["Concurrency attack classes", "idempotent_retry(lock)\nwith mutex: row = q.select_for_update()\n"],
+    ["Cryptographic-composition attack classes", "nonce = counter\nct = aes_gcm.encrypt(nonce, data)\npt = cipher.decrypt(nonce, ct)\n"],
+  ];
+  for (const [name, code] of only) {
+    const r = companionSection([{ path: "src/module.py", text: code.repeat(12) }]);
+    const picked = r.chosen.find((c) => c.file === FILE);
+    assert.ok(picked && picked.sections.includes(name), `${name}: ${JSON.stringify(r.chosen)}`);
+    assert.ok(Buffer.byteLength(r.text) <= COMPANION_LIMITS.bytes, name);
+  }
+  for (const s of companionParts().get(FILE).sections) {
+    const r = companionSection([{ path: "src/module.py", text: `urlsplit nonce ${s.words[0]} ${s.words[2]} ${s.words.at(-1)}\n`.repeat(12) }]);
+    assert.ok(Buffer.byteLength(r.text) <= COMPANION_LIMITS.bytes, s.name);
+  }
+  // Code that other files fit too: their sections are the same as without the words of this file.
+  const beyond = "\nnonce = urlsplit(u); mutex.lock(); refund(order); cipher.encrypt(nonce)\n".repeat(20);
+  const others = (r) => r.chosen.filter((c) => c.file !== FILE).map((c) => [c.file, c.sections]);
+  const llm = "const reply = await openai.chat.completions.create({ prompt, tool_call, embedding, mcp, agent, system_prompt, markdown });\n".repeat(20);
+  const path = "src/auth/oauth_callback.ts";
+  for (const text of [OAUTH, `${OAUTH}\n${llm}`]) {
+    const plain = companionSection([{ path, text }]);
+    const mixed = companionSection([{ path, text: text + beyond }]);
+    assert.ok(others(plain).length >= 1);
+    for (const [file, sections] of others(plain)) {
+      const now = mixed.chosen.find((c) => c.file === file);
+      assert.ok(now && sections.every((s) => now.sections.includes(s)), `${file} lost a section: ${JSON.stringify(mixed.chosen)}`);
+    }
+  }
+});

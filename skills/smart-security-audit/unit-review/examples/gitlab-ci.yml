@@ -17,7 +17,7 @@
 #                   - the session has file read, file search, and content search tools and no other tool: no
 #                     shell, no write, no network, no other skills;
 #                   - a session that fails gives an exit status that is not 0.
-#                 `bench/runner.py` in the repository of the skill (function `run_session`) builds one command
+#                 `bench/runner.py` in the repository of the original skill (function `run_session`) builds one command
 #                 line of this type.
 # MODEL_API_KEY   the model credential: a masked CI/CD variable with the name that your agent reads. It is the
 #                 only secret that the job gets.
@@ -29,7 +29,7 @@
 # an open security report.
 
 variables:
-  SKILL_REPO_URL: https://gitlab.example.com/your-group/security-audit-skill.git   # set it
+  SKILL_REPO_URL: https://gitlab.example.com/your-group/smart-security-audit.git   # set it
   SKILL_REF: "0000000000000000000000000000000000000000"                          # set it: a full commit id
   REVIEW_AGENT: your-agent-command                                                 # set it: see the header
 
@@ -40,7 +40,7 @@ variables:
     git -C "$SKILL_HOME" fetch --quiet --depth 1 "$SKILL_REPO_URL" "$SKILL_REF"
     git -C "$SKILL_HOME" checkout --quiet FETCH_HEAD
     if [ "$(git -C "$SKILL_HOME" rev-parse HEAD)" != "$SKILL_REF" ]; then echo "SKILL_REF is not a full commit id."; exit 1; fi
-    SKILL_DIR="$SKILL_HOME/skills/security-audit"
+    SKILL_DIR="$SKILL_HOME/skills/smart-security-audit"
 
 security-unit-review:
   stage: test

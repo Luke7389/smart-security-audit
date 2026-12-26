@@ -25,6 +25,8 @@ Use `confirmed` only when source evidence and bounded validation establish the f
 > **Data-isolation and lifecycle targets** (multi-tenant stores, caches/search, object links, analytics, export/backup, migration, deletion, retention, or restore): use [DATA-ISOLATION-AND-LIFECYCLE.md](DATA-ISOLATION-AND-LIFECYCLE.md).
 >
 > **Desktop, mobile, and local-IPC targets** (native apps, deep links, webview bridges, exported components, privileged helpers, local daemons, Unix sockets/XPC/Binder/D-Bus): use [DESKTOP-MOBILE-AND-LOCAL-IPC.md](DESKTOP-MOBILE-AND-LOCAL-IPC.md).
+>
+> **Classes pattern-based static analysis misses** (parser differentials, protocol spec-compliance gaps, business-logic invariants and state machines, concurrency/TOCTOU/idempotency, third-party library review, cryptographic misuse beyond patterns): use [BEYOND-SAST.md](BEYOND-SAST.md). Each class has an applicability check; in a six-phase audit, select it on the same unit as the ordinary block it deepens and record a failed check in `excluded_blocks`.
 
 **Injection** (subagent_type: `general`)
 Trace untrusted input from entry point to dangerous sink. What counts as a "dangerous sink" depends on the application:

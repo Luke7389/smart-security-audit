@@ -20,7 +20,7 @@
 #                            - the session has file read, file search, and content search tools and no other
 #                              tool: no shell, no write, no network, no other skills;
 #                            - a session that fails gives an exit status that is not 0.
-#                          `bench/runner.py` in the repository of the skill (function `run_session`) builds
+#                          `bench/runner.py` in the repository of the original skill (function `run_session`) builds
 #                          one command line of this type.
 #                          For GitHub Copilot CLI, replace MODEL_API_KEY in each agent step with
 #                          COPILOT_GITHUB_TOKEN (a fine-grained PAT with "Copilot Requests") and use:
@@ -48,7 +48,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SKILL_REPO: your-org/security-audit-skill
+  SKILL_REPO: your-org/smart-security-audit
   SKILL_REF: 0000000000000000000000000000000000000000   # pin a full commit sha
   REVIEW_AGENT: your-agent-command                      # set it: see the header
   UNIT_TIMEOUT: "1200"                                  # seconds for the session of one unit
@@ -89,7 +89,7 @@ jobs:
           OUT="$RUNNER_TEMP/audit"
           mkdir -p "$OUT/results"
           last="$RUNNER_TEMP/last/baseline.json"
-          plan() { node "$GITHUB_WORKSPACE/skill/skills/security-audit/unit-review/plan-units.cjs" --repo . --out "$OUT/plan" "$@"; }
+          plan() { node "$GITHUB_WORKSPACE/skill/skills/smart-security-audit/unit-review/plan-units.cjs" --repo . --out "$OUT/plan" "$@"; }
           set +e
           if [ ! -s "$last" ]; then plan
           elif [ "$GITHUB_EVENT_NAME" = "push" ]; then plan --baseline "$last" --stale-only
@@ -120,7 +120,7 @@ jobs:
           OUT="$RUNNER_TEMP/audit"
           last="$RUNNER_TEMP/last/baseline.json"
           merge() {
-            node "$GITHUB_WORKSPACE/skill/skills/security-audit/unit-review/merge-units.cjs" --plan "$OUT/plan/plan.json" \
+            node "$GITHUB_WORKSPACE/skill/skills/smart-security-audit/unit-review/merge-units.cjs" --plan "$OUT/plan/plan.json" \
               --results "$OUT/results" --out "$OUT/report" --repo . --sarif "$OUT/report/audit.sarif" "$@"
           }
           set +e

@@ -607,7 +607,7 @@ function main(argv) {
   fs.writeFileSync(path.join(opts.out, "report.md"), renderReport(result, opts.showLow));
   if (opts.sarif) {
     const sarif = gate.renderSarif({ findings: result.findings });
-    sarif.runs[0].tool.driver.name = "security-audit-unit-review";
+    sarif.runs[0].tool.driver.name = "smart-security-audit-unit-review";
     fs.writeFileSync(opts.sarif, `${JSON.stringify(sarif, null, 2)}\n`);
   }
   const u = result.summary.units;

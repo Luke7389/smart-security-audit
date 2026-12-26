@@ -16,6 +16,7 @@ Read the target at <target>. Do not use network access. Return:
 4. Exact build and test commands that could run offline with local dependencies, their expected write locations, and the target-controlled inputs they process. Do not run them during reconnaissance.
 5. Comparable software or protocol visible from local documentation and dependencies. If no useful comparison is source-grounded, say so.
 6. Missing local toolchains or runtime facts that limit bounded execution.
+7. Security protocols the code implements or configures (for example OAuth/OIDC, JWT, webhook signatures, cookies, CORS, TLS verification, robots.txt), and third-party dependencies that parse untrusted input or touch network, files, processes, cryptography, or authentication, each with its pinned version and lockfile location.
 Return only source facts with repository-relative file:line references.
 ```
 
@@ -38,6 +39,7 @@ Return trust boundaries and control locations with repository-relative file:line
 Inventory every source-visible place external or lower-trust input enters:
 - HTTP/browser, RPC/message/protocol, files/archive/document, CLI/env/config, plugins/dependencies/CI, cloud events/IAM selectors, model context/tool arguments, mobile/deep-link/webview, and local IPC.
 For each surface, follow major transformations, stored or derived copies, and security-relevant sinks. Record source-visible limits and parallel paths to the same effect.
+List every pair where one component parses or validates untrusted input and a different component, library, or version acts on it, naming both sides. For each security decision, list its error, timeout, and fallback paths.
 Return repository-relative paths and line numbers. Be complete, but do not execute or send inputs.
 ```
 
@@ -92,7 +94,7 @@ The parent synthesizes `<output-dir>/architecture.md`, with a hard cap of about 
 6. Repository-relative starting paths.
 7. Prior coverage gaps, changed-source and blocked revalidation targets, and same-source confirmed exclusions.
 8. When a threat model file exists: its `Wanted`, `Not wanted`, and `Validation` entries with their identifiers, shortened but not reinterpreted, and every correction from reconnaissance. Every hunter receives `architecture.md`, so this is how the owners' priorities reach the hunters.
-9. A short companion-selection summary derived from [ATTACK-CLASSES.md](ATTACK-CLASSES.md): selected files and the source-visible boundaries that require them.
+9. A short companion-selection summary derived from [ATTACK-CLASSES.md](ATTACK-CLASSES.md): selected files and the source-visible boundaries that require them, plus which [BEYOND-SAST.md](BEYOND-SAST.md) applicability checks passed or failed and the source fact behind each.
 10. Context outside the repository: each directory that the user allows the agents to read (the service that issues the tokens or headers that this code trusts, the source of a dependency), with one line on what it decides. Advisories of the locked dependencies come from the dependency check of [UNIT-REVIEW.md](UNIT-REVIEW.md#dependency-check), run once before wave 1 with the user's approval: each advisory of a package that the product uses becomes a ledger unit with its affected sources as context. Without approval, say in `REPORT.md` that no dependency was checked.
 
 Keep the assignment-level ordinary block, selected companion blocks, and excluded blocks with reasons in each ledger unit, not in `architecture.md`. This keeps the architecture cap valid for large runs and makes the exact hunter prompt map machine-checkable.

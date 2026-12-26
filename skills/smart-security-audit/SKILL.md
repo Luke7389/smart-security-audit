@@ -1,9 +1,11 @@
 ---
-name: security-audit
+name: smart-security-audit
 description: Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, pen tests, or the security review of one change (a diff, branch, merge request, or pull request, in a session or in CI). Run a full audit only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts.
 ---
 
 # Security Audit
+
+If `rules.local.md` exists beside this file, read it right after this file. It holds the owner's own rules and wins on conflict. Never commit or share it.
 
 Find vulnerabilities that violate a real trust boundary, then give owners the source evidence, safe reproduction, priority, and smallest effective fix. This is a defensive, source-first workflow. A candidate without a concrete affected principal, resource, or security outcome is not a confirmed finding.
 
@@ -71,7 +73,7 @@ Choose the delegation path for the current harness before starting reviewers. In
 
 ## Universal execution safety
 
-Recommend to the user a disposable container or VM for the agent session and any target code, not the host (`containers/README.md` in the repository of this skill). If the user chooses to continue on the host, continue. The four controls below stay the acceptance test for running target code.
+Recommend to the user a disposable container or VM for the agent session and any target code, not the host (`containers/README.md` in the repository of the original skill, https://github.com/cloudflare/security-audit-skill). If the user chooses to continue on the host, continue. The four controls below stay the acceptance test for running target code.
 
 These rules apply in every operating mode. Diff review mode and the unit review are stricter: they do not execute target code at all. Source inspection is read-only. Run target-controlled builds, tests, processes, browsers, emulators, fuzzers, and fixture processing only inside an OS-enforced sandbox that provides all of these controls:
 
@@ -97,7 +99,7 @@ In a six-phase audit, resolve these values before reconnaissance:
 - **Skill directory**: the absolute directory containing this `SKILL.md`.
 - **Target**: the absolute repository root under review.
 - **Repo name**: a stable repository identifier from the directory or local Git remote.
-- **Output directory**: a new writable directory outside the target, defaulting to `~/security-audit-skill/<repo-name>/run-<N>`, where `<N>` is the next unused integer. Use a directory inside the target only when the user explicitly selects it and the parent verifies that version control ignores the whole directory. Otherwise stop and request an external path.
+- **Output directory**: a new writable directory outside the target, defaulting to `~/smart-security-audit/<repo-name>/run-<N>`, where `<N>` is the next unused integer. Use a directory inside the target only when the user explicitly selects it and the parent verifies that version control ignores the whole directory. Otherwise stop and request an external path.
 - **Source ref**: the reviewed commit and whether the worktree is dirty. Do not treat unreviewed generated or modified files as another revision.
 
 ### Write isolation
@@ -261,12 +263,16 @@ An organisation or a repository can give facts that the code does not show: whic
 
 For each confirmed finding, identify the invariant the code must enforce and the narrowest source change that enforces it at the last trusted decision point. Prefer specific repository-relative changes and regression tests over generic hardening advice. The audit describes fixes; it does not modify target source.
 
+### Hunt what pattern matching misses, and state the limit
+
+Pattern-based static analysis (SAST) finds lines that look wrong. It misses parser differentials, protocol spec-compliance gaps, business-logic and state-machine flaws, races, fail-open error paths, third-party library behavior, and cryptographic misuse that spans several calls. [BEYOND-SAST.md](BEYOND-SAST.md) gives these a where-applicable hunting procedure with an applicability check, a proof method, and grading; fail-open error paths are in `Absent and uneven controls` of [ATTACK-CLASSES.md](ATTACK-CLASSES.md). SAST plus this skill reduces the risk of an undetected vulnerability but never eliminates it: deployed proxies and providers, production-only race windows, network timing, rules that live outside source, and advisory data that the audit did not fetch still need manual or dynamic testing by the owner. Every report says so: `REPORT.md` in a six-phase audit, and in a unit review the message that gives the user `FINAL-REPORT.md`, because a script writes that file and the driver does not edit it.
+
 ## Six-phase audit workflow
 
 In a six-phase audit, follow all six phases in order:
 
 1. **Reconnaissance** — read the repository's threat model when one exists, then map the source, trust boundaries, local build paths, companion selections, prior evidence, and initial deterministic coverage ledger with [RECONNAISSANCE.md](RECONNAISSANCE.md).
-2. **Coverage-led hunting waves** — assign isolated hunters from the ledger and collect structured candidate results with [HUNTING.md](HUNTING.md), [ATTACK-CLASSES.md](ATTACK-CLASSES.md), and the selected domain companions.
+2. **Coverage-led hunting waves** — assign isolated hunters from the ledger and collect structured candidate results with [HUNTING.md](HUNTING.md), [ATTACK-CLASSES.md](ATTACK-CLASSES.md), and the selected domain companions, including the applicable [BEYOND-SAST.md](BEYOND-SAST.md) classes.
 3. **Candidate validation** — consolidate fingerprints and give every candidate to a fresh source verifier as defined in [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md).
 4. **Structured output** — write all final `confirmed`, `needs_validation`, and `rejected` records to `findings.json`; validate it with `report-schema.json` and `validate-findings.cjs`, and validate the coverage claim with `validate-coverage-ledger.cjs`.
 5. **Independent record verification** — use fresh agents to verify final source claims and reconcile corrections or state changes.

@@ -6,7 +6,7 @@ Path signals: (^|/)(\.github/workflows/|\.gitlab-ci|\.circleci/|\.buildkite/), (
 
 Reach for this file when the target resolves dependencies, builds from untrusted contributions, runs CI, creates release artifacts, signs or promotes builds, loads plugins, or updates deployed software. This domain covers trust handoffs from source and dependency to the artifact a user runs. Use `MEMORY-SAFETY-AND-BINARY.md` for flaws inside a local binary loader and `CLOUD-AND-DEPLOYMENT.md` for runtime workload authority.
 
-Split large targets into dependency resolution, CI isolation, artifact provenance, release authorization, and updater/plugin trust.
+Split large targets into dependency resolution, CI isolation, artifact provenance, release authorization, and updater/plugin trust. To review what an added or pinned library itself does (network, file, and exec behavior, maintenance, hash pinning, vendoring), use `BEYOND-SAST.md#Third-party library security review`.
 
 ## Core discipline (include in every agent prompt for this domain)
 

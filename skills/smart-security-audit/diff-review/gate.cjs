@@ -858,7 +858,7 @@ function renderSarif(result) {
     $schema: "https://json.schemastore.org/sarif-2.1.0.json",
     version: "2.1.0",
     runs: [{
-      tool: { driver: { name: "security-audit-diff-review", rules: [...rules.values()] } },
+      tool: { driver: { name: "smart-security-audit-diff-review", rules: [...rules.values()] } },
       results: findings.map((f) => ({
         ruleId: f.category,
         level: level[f.severity],

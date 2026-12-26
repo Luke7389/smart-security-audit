@@ -797,14 +797,14 @@ async function postJson(fetch, url, body) {
 }
 
 async function getJson(fetch, url, headers = {}) {
-  const res = await fetch(url, { headers: { "user-agent": "security-audit-skill scan-deps", ...headers } });
+  const res = await fetch(url, { headers: { "user-agent": "smart-security-audit scan-deps", ...headers } });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
 }
 
 async function getText(fetch, url) {
-  const res = await fetch(url, { headers: { "user-agent": "security-audit-skill scan-deps" } });
+  const res = await fetch(url, { headers: { "user-agent": "smart-security-audit scan-deps" } });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.text();
@@ -1022,7 +1022,7 @@ async function fetchSources(fetch, list, dir) {
     try {
       const where = await archiveUrl(fetch, p);
       if (!where) { failed.push(`${name}: no archive for this ecosystem`); continue; }
-      const res = await fetch(where.url, { headers: { "user-agent": "security-audit-skill scan-deps" } });
+      const res = await fetch(where.url, { headers: { "user-agent": "smart-security-audit scan-deps" } });
       if (!res.ok) { failed.push(`${name}: HTTP ${res.status}`); continue; }
       file = `${target}.${where.kind}`;
       if (!childOf(dir, file)) throw new Error("unsafe name or version");
@@ -1078,7 +1078,7 @@ async function archiveSizes(fetch, list) {
       }
       const where = await archiveUrl(fetch, p);
       if (!where) continue;
-      const res = await fetch(where.url, { method: "HEAD", headers: { "user-agent": "security-audit-skill scan-deps" } });
+      const res = await fetch(where.url, { method: "HEAD", headers: { "user-agent": "smart-security-audit scan-deps" } });
       const n = res.ok && res.headers ? Number(res.headers.get("content-length")) : NaN;
       if (Number.isFinite(n) && n > 0) out[key] = n;
     } catch { /* size unknown */ }

@@ -1,0 +1,6 @@
+{
+  "name": "smart-security-audit",
+  "version": "0.1.0",
+  "description": "A modified version of Cloudflare's security-audit-skill (not made or endorsed by Cloudflare). Defensive, source-first security review of code you own or are authorised to test, with added procedures for defects that pattern-based static analysis misses.",
+  "license": "MIT"
+}

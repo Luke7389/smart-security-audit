@@ -36,8 +36,11 @@ const LIFECYCLE = Object.freeze([
 const COMPANION_FILES = Object.freeze([
   "WEB-PROTOCOL-AND-AUTH.md", "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md", "MEMORY-SAFETY-AND-BINARY.md", "PROTOCOLS-RPC-AND-MESSAGING.md",
   "CLOUD-AND-DEPLOYMENT.md", "CLIENT-SIDE.md", "AI-AND-LLM.md", "SUPPLY-CHAIN-AND-RELEASE.md", "DATA-ISOLATION-AND-LIFECYCLE.md",
-  "DESKTOP-MOBILE-AND-LOCAL-IPC.md",
+  "DESKTOP-MOBILE-AND-LOCAL-IPC.md", "BEYOND-SAST.md",
 ]);
+// A supplement fills a file place that no other companion file takes, and its sections leave first at the byte limit:
+// it never takes the place of a section of another file.
+const SUPPLEMENTS = new Set(["BEYOND-SAST.md"]);
 // A unit gets at most `files` companion files, each with a score of at least `threshold`, and from each file at most
 // `sections` attack-class sections. One word counts at most `perWord` times; each path that matches counts `pathWeight`,
 // for at most `paths` paths. The whole companion text of one packet is at most `bytes`.
@@ -247,7 +250,8 @@ function renderCompanions(picks, checks, target) {
  */
 function companionSection(files, dir = __dirname, target = "unit") {
   if (!OPEN_FACT[target]) throw new Error(`companionSection: unknown target ${target}`);
-  const scored = companionScores(files, dir).filter((s) => s.score >= COMPANION_LIMITS.threshold).slice(0, COMPANION_LIMITS.files);
+  const fits = companionScores(files, dir).filter((s) => s.score >= COMPANION_LIMITS.threshold);
+  const scored = [...fits.filter((s) => !SUPPLEMENTS.has(s.file)), ...fits.filter((s) => SUPPLEMENTS.has(s.file))].slice(0, COMPANION_LIMITS.files);
   const parts = companionParts(dir);
   const words = codeWords(files);
   const known = [...words.keys()];
@@ -266,7 +270,7 @@ function companionSection(files, dir = __dirname, target = "unit") {
       .filter((sec) => sec.score > 0).sort((a, b) => b.score - a.score || a.order - b.order).slice(0, COMPANION_LIMITS.sections);
     if (!ranked.length) continue;
     // A section of a file with a higher score weighs more; the best section of each file has the score of its file.
-    for (const sec of ranked) sec.weight = (s.score * sec.score) / ranked[0].score;
+    for (const sec of ranked) sec.weight = ((s.score * sec.score) / ranked[0].score) * (SUPPLEMENTS.has(s.file) ? 1e-9 : 1);
     picks.push({ ...s, core: part.core, rules: part.rules, sections: ranked, more: usedBlocks(part.more) });
   }
   let checks = usedBlocks(moreChecks(dir));

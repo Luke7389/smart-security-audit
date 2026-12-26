@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "smart-security-audit",
+  "description": "Marketplace holding the smart-security-audit plugin.",
+  "owner": {
+    "name": "smart-security-audit contributors"
+  },
+  "plugins": [
+    {
+      "name": "smart-security-audit",
+      "description": "A modified version of Cloudflare's security-audit-skill, not made or endorsed by Cloudflare: source-first security review with added procedures for defects that pattern-based static analysis misses.",
+      "source": "./"
+    }
+  ]
+}

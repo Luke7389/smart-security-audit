@@ -128,8 +128,9 @@ Write:
 3. A confirmed-findings table: severity, title, affected boundary, and one-line observed result.
 4. Each confirmed finding: repository source location, lower-trust principal, target-native bounded reproduction, conditions, actual result, impact, priority rationale, and smallest source fix.
 5. A separate `NEEDS VALIDATION` table, grouped by the fact that decides it: leads that one owner check settles are one group, with the check first and the leads under it. Give each lead's title, repository trace, exact blocker, bounded local next step, and safe owner-observed deployment check. Do not assign severity or call it a confirmed vulnerability. `NEEDS-VALIDATION.md` keeps the full detail; `REPORT.md` gives one line for each lead.
-6. Hardening notes and positive source patterns: at most 30 lines in `REPORT.md`, ranked by the boundary that they touch; the rest stay in the ledger bookkeeping.
-7. Coverage summary from the ledger: covered, candidate, blocked, and deferred counts, plus important exclusions and the final critic result.
+6. Hardening notes and positive source patterns: at most 30 lines in `REPORT.md`, ranked by the boundary that they touch; the rest stay in the ledger bookkeeping. They include the third-party library review notes (pinning, hashes, maintenance, unreachable advisories) and, when no dependency check ran, the owner-run advisory-scanner commands.
+7. Coverage summary from the ledger: covered, candidate, blocked, and deferred counts, plus important exclusions and the final critic result. List each [BEYOND-SAST.md](BEYOND-SAST.md) class as selected or excluded with its applicability reason.
+8. A limits statement: SAST plus this audit reduces but does not eliminate risk, and the specific areas of this target that still need manual or dynamic owner testing (from the `Limits` list in `BEYOND-SAST.md` and every `needs_validation` blocker).
 
 Do not describe rejected records as findings. Mention their fingerprints only when they explain a prior disagreement or coverage decision.
 

@@ -675,7 +675,7 @@ test("renders SARIF 2.1.0 with one rule for each category", () => {
   assert.equal(sarif.version, "2.1.0");
   assert.equal(sarif.runs.length, 1);
   const [run] = sarif.runs;
-  assert.equal(run.tool.driver.name, "security-audit-diff-review");
+  assert.equal(run.tool.driver.name, "smart-security-audit-diff-review");
   const rule = (id, ...tags) => ({ id, name: id, shortDescription: { text: id }, properties: { tags: ["security", ...tags] } });
   assert.deepEqual(run.tool.driver.rules, [rule("sql-injection", "external/cwe/cwe-89"), rule("path-traversal"), rule("info-leak")]);
   assert.deepEqual(run.results.map((entry) => [entry.ruleId, entry.level, entry.properties["security-severity"], entry.properties.blocking]), [
@@ -692,7 +692,7 @@ test("renders SARIF 2.1.0 with one rule for each category", () => {
     + "Missing control: The name is not checked for parent segments. Fix: Reject a name that holds a path separator.");
   assert.equal(renderSarif(evaluateFindings([finding({ title: "Is the name checked?", impact: "No.", missing_control: "", fix: "" })])).runs[0].results[0].message.text, "Is the name checked? No.");
   assert.doesNotMatch(third.message.text, /Fix:/);
-  assert.deepEqual(renderSarif(evaluateFindings([])).runs[0], { tool: { driver: { name: "security-audit-diff-review", rules: [] } }, results: [] });
+  assert.deepEqual(renderSarif(evaluateFindings([])).runs[0], { tool: { driver: { name: "smart-security-audit-diff-review", rules: [] } }, results: [] });
 });
 
 test("renders the GitLab code quality report", () => {

@@ -1404,3 +1404,68 @@ test("cross checks: block names, paths in the checkout, parent ownership, and fi
   assert.ok(errors.some((e) => /parent owns this unit/.test(e)));
   assert.ok(errors.some((e) => /a\/two/.test(e)));
 });
+
+test("BEYOND-SAST.md class names are valid ledger block references with applicability checks", () => {
+  const { crossChecks } = require("./validate-coverage-ledger.cjs");
+  const skillDir = __dirname;
+  const companion = fs.readFileSync(path.join(skillDir, "BEYOND-SAST.md"), "utf8");
+  const lines = companion.split("\n");
+  const classLines = [];
+  lines.forEach((line, index) => {
+    const match = /^\*\*([^*]+)\*\*$/.exec(line);
+    if (match) classLines.push({ name: match[1], index });
+  });
+  const expected = [
+    "Parser differentials",
+    "Protocol spec-compliance gaps",
+    "Business-logic invariants and state machines",
+    "Concurrency, TOCTOU, and idempotency",
+    "Third-party library security review",
+    "Cryptographic misuse beyond patterns",
+  ];
+  assert.deepEqual(classLines.map((entry) => entry.name), expected);
+
+  for (const heading of ["#### When to use this file", "#### Limits", "## Core discipline", "## Universal moves", "## Validation rules"]) {
+    assert(lines.some((line) => line.startsWith(heading)), `missing heading ${heading}`);
+  }
+
+  classLines.forEach((entry, position) => {
+    const nextClass = position + 1 < classLines.length ? classLines[position + 1].index : lines.length;
+    const nextSection = lines.findIndex((line, index) => index > entry.index && line.startsWith("## "));
+    const end = Math.min(nextClass, nextSection === -1 ? lines.length : nextSection);
+    const body = lines.slice(entry.index + 1, end).join("\n");
+    for (const label of ["Applicability check:", "Prove:", "Grade:"]) {
+      assert(body.includes(label), `${entry.name} lacks "${label}"`);
+    }
+  });
+
+  const shared = ["BEYOND-SAST.md#Core discipline", "BEYOND-SAST.md#Universal moves", "BEYOND-SAST.md#Validation rules"];
+  const units = expected.map((name, position) => {
+    const block = `BEYOND-SAST.md#${name}`;
+    const other = `BEYOND-SAST.md#${expected[(position + 1) % expected.length]}`;
+    return unit({
+      canonical_refs: {
+        surface: "src/router.ts#POST /users/:id",
+        boundary: "src/authz.ts#requireOwner",
+        subsystem: "packages/api",
+        attack_class: block,
+      },
+      attack_class: name,
+      selected_companion_blocks: [...shared, block],
+      excluded_blocks: [{ block: other, reason: "Applicability check failed: no second component parses this input." }],
+    });
+  });
+  units.sort((a, b) => (a.coverage_id < b.coverage_id ? -1 : a.coverage_id > b.coverage_id ? 1 : 0));
+  assert.deepEqual(errorsFor(units), []);
+  assert.deepEqual(crossChecks(units, { skill: skillDir }), [], "each block name is in the skill files");
+
+  for (const file of ["SKILL.md", "ATTACK-CLASSES.md", "RECONNAISSANCE.md", "VALIDATION-AND-REPORTING.md"]) {
+    assert(fs.readFileSync(path.join(skillDir, file), "utf8").includes("BEYOND-SAST.md"), `${file} does not route to BEYOND-SAST.md`);
+  }
+  // Every BEYOND-SAST.md#block that another file names is a class of this file.
+  for (const file of ["WEB-PROTOCOL-AND-AUTH.md", "PROTOCOLS-RPC-AND-MESSAGING.md", "SUPPLY-CHAIN-AND-RELEASE.md"]) {
+    const refs = [...fs.readFileSync(path.join(skillDir, file), "utf8").matchAll(/`BEYOND-SAST\.md#([^`]+)`/g)].map((m) => m[1]);
+    assert(refs.length > 0, `${file} does not route to BEYOND-SAST.md`);
+    for (const ref of refs) assert(expected.includes(ref), `${file} names an unknown block ${ref}`);
+  }
+});
