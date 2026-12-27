@@ -1,6 +1,6 @@
 # smart-security-audit
 
-This is a modified version of [Cloudflare's security-audit-skill](https://github.com/cloudflare/security-audit-skill). It is not made or endorsed by Cloudflare. It adds one file of review procedures, `BEYOND-SAST.md`, for defects that pattern-based static analysis misses, and the changes that make the workflows of the skill use it.
+This is a modified version of [Cloudflare's security-audit-skill](https://github.com/cloudflare/security-audit-skill). It adds one file of review procedures, `BEYOND-SAST.md`, for defects that pattern-based static analysis misses, and the changes that make the workflows of the skill use it.
 
 It is a Claude Code plugin with one skill. The skill is defensive: it reads source code, looks for places where a real trust boundary can be crossed, and reports each one with its evidence and a fix.
 
